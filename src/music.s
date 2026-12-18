@@ -598,12 +598,12 @@ mu_sound:
 	sta MU_FH
 	lda #0
 	sta MU_PWL
-	lda #8
-	sta MU_PWH	; a pulse, half and half
-	lda #$00
-	sta MU_AD	; no attack, no decay
-	lda #$f1
-	sta MU_SR	; full sustain, a short release
+	lda #5
+	sta MU_PWH	; a narrow pulse (31 %): thinner and less harsh than the square
+	lda #$07
+	sta MU_AD	; no attack (a click-free 2 ms), decay 114 ms
+	lda #$a3
+	sta MU_SR	; sustain 10/15, release 72 ms: the note rings out instead of stopping dead
 	lda #$0f
 	sta MU_VOL
 	lda #$41	; pulse, key down (a legato note changes the pitch with the key down: no new attack)
