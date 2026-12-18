@@ -1104,14 +1104,14 @@ a80_final:
 	rts
 
 a80_cmds:
-	.byte "ABCDEFGHJKdfmsunMN|LSTX@P"
+	.byte "ABCDEFGHJKdfmsunMN|LSTX@Pc"
 a80_cmd_end:
 a80_cmd_lo:
 	.lobytes a80_cuu-1, a80_cud-1, a80_cuf-1, a80_cub-1, a80_cnl-1, a80_cpl-1, a80_cha-1, a80_cup-1, a80_ed-1, a80_el-1, a80_vpa-1, a80_cup-1
-	.lobytes a80_sgr-1, a80_save-1, a80_restore-1, a80_dsr-1, a80_dl-1, a80_music_on-1, a80_music_on-1, a80_il-1, a80_su-1, a80_sd-1, a80_ech-1, a80_ich-1, a80_dch-1
+	.lobytes a80_sgr-1, a80_save-1, a80_restore-1, a80_dsr-1, a80_dl-1, a80_music_on-1, a80_music_on-1, a80_il-1, a80_su-1, a80_sd-1, a80_ech-1, a80_ich-1, a80_dch-1, a80_da-1
 a80_cmd_hi:
 	.hibytes a80_cuu-1, a80_cud-1, a80_cuf-1, a80_cub-1, a80_cnl-1, a80_cpl-1, a80_cha-1, a80_cup-1, a80_ed-1, a80_el-1, a80_vpa-1, a80_cup-1
-	.hibytes a80_sgr-1, a80_save-1, a80_restore-1, a80_dsr-1, a80_dl-1, a80_music_on-1, a80_music_on-1, a80_il-1, a80_su-1, a80_sd-1, a80_ech-1, a80_ich-1, a80_dch-1
+	.hibytes a80_sgr-1, a80_save-1, a80_restore-1, a80_dsr-1, a80_dl-1, a80_music_on-1, a80_music_on-1, a80_il-1, a80_su-1, a80_sd-1, a80_ech-1, a80_ich-1, a80_dch-1, a80_da-1
 .assert a80_cmd_hi-a80_cmd_lo = a80_cmd_end-a80_cmds, error, "ANSI command table"
 
 ; ESC[nA
@@ -1508,6 +1508,21 @@ a80_dsr:
 	lda #'n'
 	jmp a80_send
 @rts:	rts
+
+; ESC[c (device attributes): answer as a CTerm (ESC[=67;84;101;114;109;1;1c), the terminal type that plays ANSI music
+a80_da:
+	lda a80_par
+	bne @rts
+	jsr a80_send_csi
+	ldy #0
+:	lda @txt,y
+	jsr a80_send
+	iny
+	cpy #@end-@txt
+	bne :-
+@rts:	rts
+@txt:	.byte "=67;84;101;114;109;1;1c"
+@end:
 
 a80_send_csi:
 	lda #27
