@@ -162,7 +162,7 @@ mu_tick:
 	ora mu_tl+1
 	ora mu_tl+2
 	beq @next	; legato: no tail
-	lda #$40
+	lda #$10
 	sta MU_CTL
 	lda #1
 	sta mu_phase
@@ -540,7 +540,7 @@ mu_sched:
 ; a rest
 mu_silent:
 	jsr mu_sched
-	lda #$40
+	lda #$10
 	sta MU_CTL
 	lda #1
 	sta mu_phase	; (all of it is silence: the tail phase, to the end of the note)
@@ -596,17 +596,13 @@ mu_sound:
 	sta MU_FL
 	lda mu_fr+1
 	sta MU_FH
-	lda #0
-	sta MU_PWL
-	lda #5
-	sta MU_PWH	; a narrow pulse (31 %): thinner and less harsh than the square
-	lda #$07
-	sta MU_AD	; no attack (a click-free 2 ms), decay 114 ms
-	lda #$a3
-	sta MU_SR	; sustain 10/15, release 72 ms: the note rings out instead of stopping dead
+	lda #$00
+	sta MU_AD	; no attack, no decay
+	lda #$f3
+	sta MU_SR	; full sustain, release 72 ms
 	lda #$0f
 	sta MU_VOL
-	lda #$41	; pulse, key down (a legato note changes the pitch with the key down: no new attack)
+	lda #$11	; triangle, key down (a legato note changes the pitch with the key down: no new attack)
 	sta MU_CTL
 	rts
 

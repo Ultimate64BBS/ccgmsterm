@@ -62,7 +62,7 @@ ev,t=play("N37N49")
 fs=[e[1] for e in ev if e[2]&1]
 check('N37 = C4, N49 = C5', len(fs)==2 and abs(fs[1]/fs[0]-2)<0.01, fs)
 ev,t=play("MLT120L4O3CD")
-check('legato: no silence between notes', not any(e[2]==0x40 for e in ev[1:-1]), ev)
+check('legato: no silence between notes', not any(e[2]==0x10 for e in ev[1:-1]), ev)
 ev,t=play("t120l4o3c#d-")
 fs=[e[1] for e in ev if e[2]&1]
 check('lower case, sharp and flat', len(fs)==2 and fs[0]>0 and abs(fs[0]/fs[1]-1)<0.1, fs)
