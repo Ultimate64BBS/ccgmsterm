@@ -252,7 +252,9 @@ Supported sequences (`ESC [` ...):
 | `@` `P` | insert/delete characters |
 | `m` | 0 reset, 1 bright, 4 underline, 5/6 blink, 7 reverse, 22/24/25/27 off, 30-37, 39, 40-47, 49 |
 
-Private and unknown sequences (`ESC [ ? 7 h`, `ESC [ ? 25 l`, ...) and ANSI music (`ESC [ M`, `ESC [ N`, `ESC [ |` up to CTRL-N) are ignored without printing anything. Lines wrap after column 80 only when the next character arrives, and CR and LF are separate (LF alone keeps the column).
+Private and unknown sequences (`ESC [ ? 7 h`, `ESC [ ? 25 l`, ...) are ignored without printing anything.
+
+**ANSI music** (`ESC [ M`, `ESC [ N`, `ESC [ |`, then a string in the BASIC PLAY syntax, up to CTRL-N) plays on SID voice 1 while the text goes on: notes `A`-`G` with `#` `+` `-` and a length and dots, `N0`-`N84`, `P` rests, `O0`-`O6`, `<` `>`, `L1`-`L64`, `T32`-`T255` and `MN` `MS` `ML` (`MF` and `MB` both play in the background). Middle C is `O3 C`. A string that arrives while another one plays waits for it. Leaving the ANSI mode stops the music. Source: `src/music.s`; `test/ultimate/test_music.py` checks pitch and timing. Lines wrap after column 80 only when the next character arrives, and CR and LF are separate (LF alone keeps the column).
 
 Keys: the cursor keys send `ESC [ A`-`D`, HOME sends `ESC [ H`, CLR (`SHIFT` `HOME`) sends `ESC [ K` (End), INST sends `ESC [ @`, DEL sends backspace (8), and `CTRL` `:` sends ESC. The function keys stay CCGMS commands.
 

@@ -117,6 +117,7 @@ ansi80_reset:
 
 ; switch the mode off
 ansi80_leave:
+	jsr mu_stop
 	jsr ansi80_csr_off
 	lda #0
 	sta ansi80_active
@@ -1025,13 +1026,18 @@ a80_music:
 	cmp #' '
 	bcc @ctrl
 	cmp #$7f
-	bcc @rts	; printable: part of the music string
-@ctrl:	ldx #0
+	bcs @ctrl
+	jmp mu_put	; printable: part of the music string
+@ctrl:	pha
+	jsr mu_commit
+	ldx #0
 	stx a80_state
+	pla
 	jmp ansi80_putc
-@end:	ldx #0
+@end:	jsr mu_commit
+	ldx #0
 	stx a80_state
-@rts:	rts
+	rts
 
 ; state 2: CSI
 a80_csi:
@@ -1552,7 +1558,7 @@ a80_dl:
 a80_music_on:
 	lda #3
 	sta a80_state
-	rts
+	jmp mu_begin
 
 ; ESC[nL: insert lines
 a80_il:

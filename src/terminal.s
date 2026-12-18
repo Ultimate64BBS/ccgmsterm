@@ -76,6 +76,7 @@ term_loop2:
 	bit ansi80_active
 	bpl :+
 	jsr ansi80_tick	; ANSI 80: blinking text
+	jsr mu_tick	; ANSI music
 :	lda buffer_ptr
 	sta newbuf
 	lda buffer_ptr+1

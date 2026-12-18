@@ -54,6 +54,7 @@ next_line:
 	.include "dir.s"
 	.include "ansi.s"
 	.include "ansi80.s"
+	.include "music.s"
 	.include "cursor.s"
 	.include "fastprint.s"
 	.include "input.s"
