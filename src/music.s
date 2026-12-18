@@ -11,7 +11,7 @@
 ; PLAY syntax: A-G (+ # sharp, - flat), then a length 1-64 and dots; N0-84 a note number (N0 a rest); P a rest; O0-6 an octave,
 ; < and > one octave down and up; L1-64 the length of the notes that have none; T32-255 the tempo (quarter notes a minute);
 ; MN MS ML articulation (normal 7/8, staccato 3/4, legato all of it); MF MB foreground and background (both play in the
-; background here). Every string starts with the defaults: octave 4, length 4, tempo 120, normal. Middle C is O3 C = N37.
+; background here). Every string starts with the defaults: octave 4, length 4, tempo 120, normal. O3 C = N37 = 523.25 Hz (the pitch SyncTERM plays).
 ;
 ; Time is kept as 24 bit fixed point (8 bits of a jiffy, then the jiffy clock): a note ends at the exact time it should, so the
 ; rounding of short notes to jiffies does not add up. A jiffy is taken as 1/60 s.
@@ -162,7 +162,7 @@ mu_tick:
 	ora mu_tl+1
 	ora mu_tl+2
 	beq @next	; legato: no tail
-	lda #$10
+	lda #$40
 	sta MU_CTL
 	lda #1
 	sta mu_phase
@@ -540,7 +540,7 @@ mu_sched:
 ; a rest
 mu_silent:
 	jsr mu_sched
-	lda #$10
+	lda #$40
 	sta MU_CTL
 	lda #1
 	sta mu_phase	; (all of it is silence: the tail phase, to the end of the note)
@@ -572,11 +572,11 @@ mu_sound:
 	sta mu_fr
 	lda mu_ntsc+1,y
 	sta mu_fr+1
-@scale:	lda mu_x	; the table is the octave 5
-	cmp #5
+@scale:	lda mu_x	; the table is the octave 5 (N61-N72) an octave down: SyncTERM plays O3 C at 523.25 Hz
+	cmp #4
 	beq @set
 	bcs @up
-	ldx #5		; lower: shift right
+	ldx #4		; lower: shift right
 	txa
 	sec
 	sbc mu_x
@@ -586,23 +586,33 @@ mu_sound:
 	dex
 	bne :-
 	jmp @set
-@up:	asl mu_fr	; octave 6: shift left, the SID tops out at $ffff
+@up:	sec		; higher: shift left (octaves 5 and 6), the SID tops out at $ffff
+	sbc #4
+	tax
+:	asl mu_fr
 	rol mu_fr+1
-	bcc @set
-	lda #$ff
+	bcs @max
+	dex
+	bne :-
+	beq @set
+@max:	lda #$ff
 	sta mu_fr
 	sta mu_fr+1
 @set:	lda mu_fr
 	sta MU_FL
 	lda mu_fr+1
 	sta MU_FH
-	lda #$00
-	sta MU_AD	; no attack, no decay
-	lda #$f3
-	sta MU_SR	; full sustain, release 72 ms
+	lda #0
+	sta MU_PWL
+	lda #5
+	sta MU_PWH	; a narrow pulse (31 %): thinner and less harsh than the square
+	lda #$07
+	sta MU_AD	; no attack (a click-free 2 ms), decay 114 ms
+	lda #$a3
+	sta MU_SR	; sustain 10/15, release 72 ms: the note rings out instead of stopping dead
 	lda #$0f
 	sta MU_VOL
-	lda #$11	; triangle, key down (a legato note changes the pitch with the key down: no new attack)
+	lda #$41	; pulse, key down (a legato note changes the pitch with the key down: no new attack)
 	sta MU_CTL
 	rts
 
