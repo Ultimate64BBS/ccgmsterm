@@ -1275,7 +1275,6 @@ haybk2
 
 ;----------------------------------------------------------------------
 hayes_connected:
-	jsr flush_modem
 	lda #CONSTAT_CONNECT
 	sta connection_status
 	jmp dalfin
@@ -1375,8 +1374,6 @@ parse_hayes_answer:
 	jsr hrs232_get
 haybus3
 	jsr buffer_input
-	cpy #$ff
-	jeq hayout	; get out of routine. send data to terminal, and set connect!
 	jsr hrs232_get
 	cmp #'b'
 	bne haynocarr	; move to check for no carrier
@@ -1530,9 +1527,9 @@ hayout
 ; get modem byte with timeout
 hrs232_get:
 	inc waittemp	; timeout for no character loop
-	ldx waittemp	; so it doesn't lock up
-	cpx #144	; maybe change for various baud rates
-	beq :+
+	lda waittemp	; so it doesn't lock up
+	eor #144	; maybe change for various baud rates
+	beq :+		; timeout: return 0
 	jsr rs232_get
 	beq hrs232_get
 	bcs hrs232_get
@@ -1542,12 +1539,18 @@ hrs232_get:
 
 ;----------------------------------------------------------------------
 ; buffer character so it can be printed once we're in terminal mode again
+; (when it is full, leaves parse_hayes_answer through hayout instead of returning)
 buffer_input:
 	ldy bustemp
 	iny
 	sty bustemp
 	sta tempbuf,y
+	cpy #$ff
+	beq :+
 	rts
+:	pla		; drop our return address
+	pla
+	jmp hayout
 
 ;----------------------------------------------------------------------
 waittemp:
