@@ -48,11 +48,13 @@ term_loop1:
 	beq term_skip
 	ldy #1
 :	lda tempbuf,y
+	beq :+		; 0: timeout
 	jsr chrout
+:	cpy bustemp	; index of the last character
+	beq :+
 	iny
-	cpy bustemp
-	bne :-
-	ldy #0
+	bne :--
+:	ldy #0
 	sty bustemp
 term_skip:
 
