@@ -228,13 +228,14 @@ f7chgk
 	jmp handle_f7_config
 @no12:
 
-; K: Kawari hardware 80 columns in the ANSI 80 mode
+; K: how the ANSI 80 mode uses a Kawari
 	cmp #'K'
 	bne @no14
-	ldx #1
-	lda kawari_opt
-	beq :+
-	dex
+	ldx kawari_opt
+	inx
+	cpx #3
+	bcc :+
+	ldx #0
 :	stx kawari_opt
 	jsr kawari_changed
 	jmp config_loop
@@ -436,8 +437,12 @@ print_kawari:
 	ldy #>txt_kawari_off
 	ldx kawari_opt
 	beq @print
-	lda #<txt_kawari_on
-	ldy #>txt_kawari_on
+	lda #<txt_kawari_text
+	ldy #>txt_kawari_text
+	dex
+	beq @print
+	lda #<txt_kawari_color
+	ldy #>txt_kawari_color
 @print:	jmp outstr
 
 ; print telnet IAC state on the duplex line
@@ -508,11 +513,13 @@ txt_iac_na:
 	.byte SETCSR,6,36,WHITE,"N/A",0
 
 txt_kawari:
-	.byte SETCSR,20,22,WHITE,HILITE,"kawari 80: ",0
+	.byte SETCSR,20,22,WHITE,HILITE,"kawari: ",0
 txt_kawari_off:
 	.byte "Off",0
-txt_kawari_on:
-	.byte "On ",0
+txt_kawari_text:
+	.byte "Text",0
+txt_kawari_color:
+	.byte "Color",0
 txt_kawari_na:
 	.byte "N/A",0
 SET_ASCII

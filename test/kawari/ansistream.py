@@ -1,21 +1,23 @@
 # Random ANSI art, and a small terminal of its own that says what has to be on the screen after it.
 # Cells compare as what one sees: (character, text color, background, blink, underline), or a blank in some color.
+# Kawari's text screen and its bitmap differ in what they can show: color=True is the bitmap.
 import random
 
 COLORS = [0, 2, 5, 9, 6, 4, 3, 15, 11, 10, 13, 7, 14, 4, 3, 1]      # ansi80_colors
 W, H = 80, 25
 
 
-def seen(ch, fg, bg, blink, ul):
-    """a cell as the Kawari mode shows it: one color, and a black background under text in any other color than black"""
+def seen(ch, fg, bg, blink, ul, color=False):
+    """a cell as Kawari shows it. Text screen: one color, and a black background under text in any other color than black"""
     if ch in (0, 32, 255) and not ul: return ('blank', bg)
+    if color: return (ch, fg, bg, blink, ul)
     if fg == 0 and bg: return (ch, 0, bg, blink, ul)
     return (ch, fg, 0, blink, ul)
 
 
 class Terminal:
-    def __init__(s):
-        s.sgr([0]); s.clear()
+    def __init__(s, color=False):
+        s.color = color; s.sgr([0]); s.clear()
 
     def clear(s):
         s.x = s.y = 0; s.wrap = False; s.rows = [[s.blank()] * W for _ in range(H)]
@@ -41,7 +43,7 @@ class Terminal:
 
     def put(s, ch):
         if s.wrap: s.x = 0; s.lf()
-        s.rows[s.y][s.x] = seen(ch, s.f, s.b, s.blink, s.ul)
+        s.rows[s.y][s.x] = seen(ch, s.f, s.b, s.blink, s.ul, s.color)
         if s.x == W - 1: s.wrap = True
         else: s.x += 1
 
@@ -90,6 +92,27 @@ def kawari_cells(vram, text=0x2000, color=0x2800):
         if ch in (0, 32, 255) and not ul: rows.append(('blank', ink if rev else 0))
         else: rows.append((ch, 0, ink, blink, ul) if rev else (ch, ink, 0, blink, ul))
     return [rows[y * W:y * W + W] for y in range(H)]
+
+
+def color_cells(vram, text=0x2000, color=0x2800, flag=0x3000):
+    """what the program remembers about the cells of the bitmap"""
+    cells = [seen(vram[text + i], vram[color + i] & 15, vram[color + i] >> 4, vram[flag + i] >> 7, vram[flag + i] & 1, True) for i in range(W * H)]
+    return [cells[y * W:y * W + W] for y in range(H)]
+
+
+def bitmap_errors(vram, rows, glyph, hidden=False, at=0x8000):
+    """the cells whose 4x8 pixels are not what they should be. glyph(ch): 8 nibbles"""
+    bad = []
+    for y in range(H):
+        for x in range(W):
+            c = rows[y][x]; a = at + y * 1280 + x * 2
+            got = [v >> s & 15 for r in range(8) for v in vram[a + r * 160:a + r * 160 + 2] for s in (4, 0)]
+            if c[0] == 'blank': want = [c[1]] * 32
+            else:
+                ch, fg, bg, blink, ul = c; bits = glyph(ch); bits = bits[:7] + [15] if ul else bits
+                want = [fg if b >> s & 1 and not (blink and hidden) else bg for b in bits for s in (3, 2, 1, 0)]
+            if got != want: bad.append('row %d column %d, %s: pixels %s' % (y, x, c, ''.join('%x' % v for v in got)))
+    return bad
 
 
 def compare(got, want):

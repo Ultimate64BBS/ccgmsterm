@@ -108,7 +108,7 @@ ansi80_enter:
 	sta ansi80_active
 	lda #1
 	sta ascii_mode
-	jsr kawari_enter	; Kawari hardware text, if the option is set
+	jsr kawari_enter	; draw with a Kawari, if the option is set
 ansi80_reset:
 	lda #0
 	sta a80_state
@@ -1625,8 +1625,13 @@ a80_sd:
 ; Blink: called from the terminal loop. Every 20 jiffies (1/3 s), hide or
 ; show the foreground of every blinking cell.
 ansi80_tick:
-	lda a80_anyblink
-	beq @rts
+	bit kawari_active
+	bvc :+
+	lda kg_brow	; Kawari bitmap: one row at a time
+	cmp #A80_ROWS
+	bcc @kawari
+:	lda a80_anyblink
+	jeq @rts
 	lda JIFFIES
 	sec
 	sbc a80_blink_t
@@ -1637,6 +1642,13 @@ ansi80_tick:
 	lda a80_phase
 	eor #1
 	sta a80_phase
+	bit kawari_active
+	bvc :+
+	lda #0
+	sta kg_brow
+@kawari:
+	jmp kg_blink_row
+:
 	A80_RAM_ON
 	lda #<A80_COLOR
 	sta a80_col

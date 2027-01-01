@@ -68,7 +68,7 @@ Each prints one `OK` line per case and exits non-zero on failure.
 
 ## Kawari 80 columns
 
-`test/kawari/test_kawari.py` runs the Kawari code of `build/ccgmsterm.prg` in py65 against a model of the chip: detection (also without a chip), the font, pausing for the menus, and random ANSI sequences compared with a small terminal of its own (`ansistream.py`):
+`test/kawari/test_kawari.py` runs the Kawari code of `build/ccgmsterm.prg` in py65 against a model of the chip: detection (also without a chip), the fonts, pausing for the menus, and random ANSI sequences compared with a small terminal of its own (`ansistream.py`), for the bitmap down to the pixels:
 
         python3 test/kawari/test_kawari.py
 

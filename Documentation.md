@@ -56,7 +56,7 @@ With an REU, every upload (Punter, XMODEM and ZMODEM) first reads the whole file
 
 In addition, `<` and `>` will move the buffer pointer.
 
-With an REU, the buffer is 64 KB in the REU. Without one, it is in main memory and holds about 4.5 KB (about 14 KB in version 0.4.0); mostly the ZMODEM code takes the rest.
+With an REU, the buffer is 64 KB in the REU. Without one, it is in main memory and holds about 4 KB (about 14 KB in version 0.4.0); mostly the ZMODEM code takes the rest.
 
 The RETURN key will exit the buffer menu.
 
@@ -84,7 +84,7 @@ The RETURN key will exit the buffer menu.
         Theme       - Classic CCGMS v5.5
         Edit Macros
         Load/Save Phone Book and Config.
-        View Instructions   Kawari 80: N/A
+        View Instructions   Kawari: N/A
 
 The first character of each option will invoke it.
 
@@ -211,19 +211,19 @@ This allows loading or saving the configuration and the phonebook contents. The 
 
 Prints some additional keyboard commands as well as the license of the software.
 
-### Kawari 80
+### Kawari
 
-Uses the hardware 80 column text of a [VIC-II Kawari](https://github.com/randyrossi/vicii-kawari) in the [ANSI 80](#ansi-80) mode. CCGMS looks for the chip at startup; without one this shows "N/A" and ANSI 80 draws into the bitmap as always. It is off by default and saved with the config.
+Uses a [VIC-II Kawari](https://github.com/randyrossi/vicii-kawari) for the [ANSI 80](#ansi-80) mode. CCGMS looks for the chip at startup; without one this shows "N/A" and ANSI 80 draws into the normal bitmap as always. `K` cycles through:
 
-Compared with the bitmap:
+* **Off**: the normal bitmap. This is the default.
+* **Text**: the chip's 80 column text. By far the fastest, with 8x8 pixel characters instead of 4x8. A character has one color: text on a colored background is shown on black, unless the text itself is black. Blank characters keep their background color.
+* **Color**: the chip's 320x200 bitmap with 16 colors. Every character has its own text and background color, in the same 4x8 font as the normal bitmap. This is the one for ANSI art. Printing takes about as long as with the normal bitmap, scrolling much less.
 
-* Characters are 8x8 pixels instead of 4x8.
-* Scrolling and erasing are done by the chip, as are blinking and underlining. They no longer affect the neighboring character.
-* A character has one color. Text on a colored background is shown on black, unless the text itself is black. Blank characters keep their background color. For ANSI art with many colored backgrounds, the bitmap is the better choice.
+In both, a blinking or underlined character does not affect its neighbor.
 
-On DVI and RGB outputs the chip has to double its horizontal resolution for any 80 column picture (bit 3 of its `DISPLAY_FLAGS` register clear). CCGMS does not change the chip's video settings.
+On DVI and RGB outputs the chip has to double its horizontal resolution for the 80 column text (bit 3 of its `DISPLAY_FLAGS` register clear). CCGMS does not change the chip's video settings.
 
-Changing the option while ANSI 80 is on clears the screen. The other terminal modes do not use the Kawari.
+Changing the option while ANSI 80 is on clears the screen. The other terminal modes do not use the Kawari. The option is saved with the config.
 
 ## Cycle Terminal Mode
 
