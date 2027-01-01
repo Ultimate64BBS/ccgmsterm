@@ -40,6 +40,7 @@ start:
 	sta $01
 
 	jsr col80_init
+	jsr kawari_init
 
 ; editor/screen setup
 	lda #1

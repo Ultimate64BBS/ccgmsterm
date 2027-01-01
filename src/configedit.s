@@ -210,6 +210,7 @@ f7chgk
 	cmp #'L'
 	bne @no10
 	jsr load_config
+	jsr kawari_changed
 	jmp handle_f7_config
 @no10:
 
@@ -226,6 +227,18 @@ f7chgk
 	jsr show_instructions
 	jmp handle_f7_config
 @no12:
+
+; K: Kawari hardware 80 columns in the ANSI 80 mode
+	cmp #'K'
+	bne @no14
+	ldx #1
+	lda kawari_opt
+	beq :+
+	dex
+:	stx kawari_opt
+	jsr kawari_changed
+	jmp config_loop
+@no14:
 
 	cmp #CR
 	jne f7chos
@@ -380,7 +393,8 @@ f7parm:
 	jsr prmclc
 	ldx easyflash_use_disk
 	jsr prmprt
-:	jmp print_iac
+:	jsr print_iac
+	jmp print_kawari
 
 ;----------------------------------------------------------------------
 ; C=1: running on an Ultimate with a SwiftLink or Ultimate Net modem type
@@ -408,6 +422,23 @@ baud_failsafe:
 @fix:	lda #BAUD_38400
 	sta baud_rate
 :	rts
+
+; print the Kawari option beside "View Instructions"
+print_kawari:
+	lda #<txt_kawari
+	ldy #>txt_kawari
+	jsr outstr
+	lda #<txt_kawari_na
+	ldy #>txt_kawari_na
+	bit kawari_found
+	bpl @print
+	lda #<txt_kawari_off
+	ldy #>txt_kawari_off
+	ldx kawari_opt
+	beq @print
+	lda #<txt_kawari_on
+	ldy #>txt_kawari_on
+@print:	jmp outstr
 
 ; print telnet IAC state on the duplex line
 print_iac:
@@ -475,6 +506,15 @@ txt_iac_off:
 	.byte SETCSR,6,36,WHITE,"Off",0
 txt_iac_na:
 	.byte SETCSR,6,36,WHITE,"N/A",0
+
+txt_kawari:
+	.byte SETCSR,20,22,WHITE,HILITE,"kawari 80: ",0
+txt_kawari_off:
+	.byte "Off",0
+txt_kawari_on:
+	.byte "On ",0
+txt_kawari_na:
+	.byte "N/A",0
 SET_ASCII
 
 ;----------------------------------------------------------------------

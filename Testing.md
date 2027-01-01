@@ -66,6 +66,12 @@ These unit tests run pieces of `build/ccgmsterm.prg` in the [py65](https://githu
 
 Each prints one `OK` line per case and exits non-zero on failure.
 
+## Kawari 80 columns
+
+`test/kawari/test_kawari.py` runs the Kawari code of `build/ccgmsterm.prg` in py65 against a model of the chip: detection (also without a chip), the font, pausing for the menus, and random ANSI sequences compared with a small terminal of its own (`ansistream.py`):
+
+        python3 test/kawari/test_kawari.py
+
 ## Print Speed
 
 `test/perf/printbench.py` runs CCGMS on a simulated C64 (py65) and counts the cycles the terminal spends per received byte, with the modem driver stubbed out. `test/perf/compare.py` feeds two builds the same random input and checks that they leave the same screen, color RAM and editor state. Both need the C64 KERNAL (901227-03) and BASIC ROMs as `kernal.bin` and `basic.bin` in a directory you pass as the first argument:

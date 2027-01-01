@@ -108,6 +108,7 @@ ansi80_enter:
 	sta ansi80_active
 	lda #1
 	sta ascii_mode
+	jsr kawari_enter	; Kawari hardware text, if the option is set
 ansi80_reset:
 	lda #0
 	sta a80_state
@@ -119,6 +120,7 @@ ansi80_reset:
 ansi80_leave:
 	jsr mu_stop
 	jsr ansi80_csr_off
+	jsr kawari_leave
 	lda #0
 	sta ansi80_active
 	rts
@@ -135,6 +137,8 @@ ansi80_csr_off:
 	beq a80_rts
 	dec a80_csr
 a80_csr_xor:
+	bit kawari_active
+	jmi kawari_csr_xor
 	lda a80_x
 	sta a80_gx
 	lda a80_y
@@ -190,6 +194,8 @@ a80_calc_bmp:
 ;----------------------------------------------------------------------
 ; draw glyph A at a80_gx/a80_gy in the current colors
 a80_draw:
+	bit kawari_active
+	jmi kawari_draw
 	sta a80_t1
 	jsr a80_calc_bmp
 	php		; C: right half
@@ -454,6 +460,8 @@ a80_erase_cells:
 
 ; erase columns A..X (inclusive, 0-79) on row Y
 a80_erase:
+	bit kawari_active
+	jmi kawari_erase
 	sta a80_lo
 	stx a80_hi
 	sty a80_row
@@ -500,6 +508,8 @@ a80_row:	.byte 0
 
 ; erase rows A..X (inclusive)
 a80_erase_rows:
+	bit kawari_active
+	jmi kawari_erase_rows
 	sta a80_rows_cur
 	stx a80_rows_end
 @loop:	lda a80_rows_cur
@@ -519,6 +529,8 @@ a80_rows_end:	.byte 0
 ;----------------------------------------------------------------------
 ; scroll rows A..24 up by one; row 24 is cleared
 a80_scroll_up:
+	bit kawari_active
+	jmi kawari_scroll_up
 	cmp #A80_ROWS-1
 	bcs a80_clear_last
 	sta a80_t0
@@ -600,6 +612,8 @@ a80_col_copy:
 
 ; scroll rows A..24 down by one; row A is cleared
 a80_scroll_down:
+	bit kawari_active
+	jmi kawari_scroll_down
 	sta a80_t0
 	lda #A80_ROWS-2
 	sta a80_row
@@ -1342,6 +1356,8 @@ a80_count:
 ; of a cell keeps that cell's colors unless both halves come from the
 ; same source cell.
 a80_move_char:
+	bit kawari_active
+	jmi kawari_move_char
 	sta a80_gx	; destination
 	stx a80_mv_src
 	lda a80_y

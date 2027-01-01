@@ -23,6 +23,7 @@
 .export col80_read_scr_chr, col80_read_scr_col
 .import clear_screens, col80_enabled
 .import ansi80_active, ansi80_bsout
+.import kawari_hw_on, kawari_hw_off
 .importzp locat, nlocat
 
 .import charset_ascii_patches, charset_petscii_patches
@@ -246,7 +247,7 @@ _col80_on:
 	jsr set_bgcolor
 	lda #$80
 	sta col80_active
-	rts
+	jmp kawari_hw_on	; (does nothing unless Kawari text is active)
 
 col80_pause:
 	bit col80_enabled
@@ -259,6 +260,7 @@ col80_pause:
 ; runs into _col80_off
 
 _col80_off:
+	jsr kawari_hw_off	; (does nothing unless Kawari text is active)
 	lda #$1B
 	sta $D011
 	lda #$17

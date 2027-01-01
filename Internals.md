@@ -43,6 +43,7 @@ ZMODEM receives into $C800-$CBFF (1 KB). It sends from $C800-$CAFF (768 bytes), 
 | $E000-$FE3F | bitmap                                   |
 
 * 80 column ANSI mode: same bitmap at $E000 and colors at $D400, but each $D400 byte holds (foreground << 4) \| background for its two characters. $D800-$DBE7 holds the real colors of blinking cells and $DC00-$DFE7 their blink flags; $D000-$D3FF is not used, and the CP437 font lives in the program.
+* 80 column ANSI mode with the Kawari option on: nothing of the above is drawn to. The Kawari's own video memory holds the font at $1000-$1FFF (the same 256 characters twice, in CP437 order), the characters at $2000-$27CF and their colors at $2800-$2FCF. `kawari_init` loads the font once at startup, before the modem driver runs: reading the character ROM hides the I/O area, which an NMI would need. The loader is in the purgeable segment `CHARSET`, under the BASIC ROM.
 
 ## Banking
 

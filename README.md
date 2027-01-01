@@ -37,6 +37,7 @@ If you have a C64 Ultimate (or an Ultimate 64 / Ultimate II+), CCGMS Future find
 * 40 column color mode
 * 80 column color mode 🔴
 * 80 column ANSI mode with a CP437 font, for PC-style ANSI BBSes 🔴
+* Hardware 80 column text for the ANSI mode on a VIC-II Kawari (optional)
 * PETSCII and ASCII/ANSI encoding
 * Fast text output: about 1,400 B/s at 1 MHz with an REU, and tens of KB/s on an accelerated CPU 🔴
 * Serial drivers (stable on NTSC and PAL 🔴)

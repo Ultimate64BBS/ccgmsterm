@@ -116,6 +116,12 @@ telnet_iac:
 term_mode:
 	.byte 0
 
+; hardware 80 columns in the ANSI 80 mode if there is a VIC-II Kawari
+; (kawari.s): 0 off, else on
+; (appended last, so older config files still load)
+kawari_opt:
+	.byte 0
+
 config_data_end:
 ;----------------------------------------------------------------------
 
